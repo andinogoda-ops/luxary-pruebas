@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar Reserva - Complejo Luxury</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --color-primario: #00ff88; /* Verde Neón */
+            --color-oscuro: #121212;
+            --color-tarjeta: #1e1e1e;
+            --color-input: #2d2d2d;
+        }
+        body {
+            background-color: var(--color-oscuro);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        .card-form {
+            background-color: var(--color-tarjeta);
+            border: 1px solid #333;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+        .form-header {
+            background-color: var(--color-primario);
+            color: #000;
+            padding: 15px;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        .form-control, .form-select {
+            background-color: var(--color-input);
+            border: 1px solid #444;
+            color: white !important;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #333;
+            border-color: var(--color-primario);
+            box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+        }
+        label {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--color-primario);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .btn-confirmar {
+            background: linear-gradient(45deg, var(--color-primario), #00cc6e);
+            color: black;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            font-size: 1rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-confirmar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+            filter: brightness(1.1);
+        }
+        .alert-total {
+            background-color: rgba(0, 255, 136, 0.05);
+            border: 1px dashed var(--color-primario);
+            border-radius: 12px;
+            padding: 15px;
+        }
+        /* Estilo para opciones ocupadas */
+        option:disabled {
+            color: #ff4444 !important;
+            background-color: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card card-form">
+        {% if cancha.imagen != 'default.jpg' %}
+            <img src="{{ url_for('static', filename='uploads/' + cancha.imagen) }}" style="height: 200px; object-fit: cover; width: 100%;">
+        {% endif %}
+
+        <div class="form-header">
+            <h5 class="m-0 uppercase">{{ cancha.nombre }}</h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="POST" id="formReserva">
+                <div class="mb-3">
+                    <label><i class="bi bi-person-circle me-1"></i> Nombre Cliente</label>
+                    <input type="text" name="nombre" class="form-control" placeholder="Nombre para la reserva" required>
+                </div>
+
+                <div class="mb-3">
+                    <label><i class="bi bi-whatsapp me-1"></i> WhatsApp</label>
+                    <input type="text" name="telefono" class="form-control" placeholder="8888 8888" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label><i class="bi bi-calendar3 me-1"></i> Fecha</label>
+                        <input type="date" name="fecha" id="fecha_input" class="form-control" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label><i class="bi bi-clock me-1"></i> Hora</label>
+                        <select name="hora" class="form-select" id="hora_select">
+                            {% for h in range(8, 23) %}
+                                <option value="{{ h }}">{{ format_hora_12h(h) }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="alert-total d-flex justify-content-between align-items-center mt-3">
+                    <span class="text-muted small">Total a pagar:</span>
+                    <strong style="color: var(--color-primario); font-size: 1.4rem;">₡{{ "{:,.0f}".format(cancha.precio_base) }}</strong>
+                </div>
+
+                <button type="submit" class="btn btn-confirmar">
+                    Confirmar Reserva
+                </button>
+
+                <a href="/" class="btn btn-link w-100 text-muted mt-3 text-decoration-none small">
+                    <i class="bi bi-chevron-left"></i> Cambiar cancha
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const fechaInput = document.getElementById('fecha_input');
+        const horaSelect = document.getElementById('hora_select');
+        const canchaId = {{ cancha.id }};
+
+        // FECHA EXACTA DE COSTA RICA (Evita el bug del servidor UTC)
+        const crDate = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Costa_Rica"}));
+        const today = crDate.getFullYear() + "-" + String(crDate.getMonth() + 1).padStart(2, '0') + "-" + String(crDate.getDate()).padStart(2, '0');
+        const currentHourCR = crDate.getHours();
+
+        fechaInput.min = today;
+        if (!fechaInput.value) fechaInput.value = today;
+
+        async function actualizarDisponibilidad() {
+            const fecha = fechaInput.value;
+            try {
+                const response = await fetch(`/api/horas_ocupadas?fecha=${fecha}&cancha_id=${canchaId}`);
+                const ocupadas = await response.json();
+
+                Array.from(horaSelect.options).forEach(opt => {
+                    const hora = parseInt(opt.value);
+                    const esHoy = (fecha === today);
+                    const horaYaPaso = esHoy && (hora <= currentHourCR); // Bloquea si la hora ya pasó HOY
+                    const estaOcupada = ocupadas.includes(hora);
+
+                    // Limpiamos el texto base por si ya tenía íconos
+                    let baseText = opt.text.replace(" - ❌", "").replace(" - 🕒", "");
+
+                    if (estaOcupada) {
+                        opt.disabled = true;
+                        opt.text = baseText + " - ❌";
+                    } else if (horaYaPaso) {
+                        opt.disabled = true;
+                        opt.text = baseText + " - 🕒"; // Reloj indica que ya es tarde para reservar
+                    } else {
+                        opt.disabled = false;
+                        opt.text = baseText;
+                    }
+                });
+
+                // Si la opción seleccionada quedó deshabilitada, busca la primera libre
+                if (horaSelect.selectedOptions[0].disabled) {
+                    const libre = Array.from(horaSelect.options).find(o => !o.disabled);
+                    if (libre) libre.selected = true;
+                }
+            } catch (e) { console.error("Error disponibilidad"); }
+        }
+
+        fechaInput.addEventListener('change', actualizarDisponibilidad);
+        window.onload = actualizarDisponibilidad;
+    </script>
+</body>
+</html>

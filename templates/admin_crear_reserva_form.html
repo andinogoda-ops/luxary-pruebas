@@ -1,0 +1,119 @@
+{% extends 'admin_panel.html' %}
+
+{% block content %}
+
+<div class="container mt-5 text-light" style="position: relative; z-index: 10; max-width: 700px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 style="color: var(--neon-green); font-weight: 800;">⭐ GESTIÓN DE CONVENIOS</h2>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> VOLVER
+        </a>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_crear_reserva_backend') }}" class="card p-4 shadow-lg" style="background-color: var(--card-bg); border: 1px solid #444; border-radius: 20px;">
+
+        <div class="mb-4">
+            <label for="cancha_id" class="form-label fw-bold text-uppercase small" style="color: #00d9ff;">1. Seleccionar Cancha</label>
+            <select class="form-select bg-dark text-light border-secondary py-2" id="cancha_id" name="cancha_id" required style="border-radius: 10px;">
+                {% for cancha in canchas %}
+                    <option value="{{ cancha.id }}">
+                        {{ cancha.nombre.upper() }} - (₡{{ "{:,.0f}".format(cancha.precio_base) }}/h)
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <label for="fecha_inicio" class="form-label fw-bold text-uppercase small" style="color: #ffc107;">2. Fecha de Inicio</label>
+                <input type="date" class="form-control bg-dark text-white border-secondary p-2 fw-bold"
+                       id="fecha_inicio" name="fecha_inicio" required
+                       style="border-radius: 10px; cursor: pointer;">
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <label for="hora_inicio" class="form-label fw-bold text-uppercase small" style="color: #ffc107;">3. Desde (Hora Inicio)</label>
+                <select class="form-select bg-dark text-light border-secondary p-2" id="hora_inicio" name="hora_inicio" required style="border-radius: 10px;">
+                    {% for h in range(8, 22) %}
+                        <option value="{{ h }}">{{ format_hora_12h(h) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <label for="hora_fin" class="form-label fw-bold text-uppercase small" style="color: #ffc107;">4. Hasta (Hora Fin)</label>
+                <select class="form-select bg-dark text-light border-secondary p-2" id="hora_fin" name="hora_fin" required style="border-radius: 10px;">
+                    {% for h in range(9, 23) %}
+                        <option value="{{ h }}">{{ format_hora_12h(h) }}</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted" style="font-size: 0.7rem;">La hora de fin debe ser mayor a la de inicio.</small>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label for="nombre_cliente" class="form-label fw-bold text-uppercase small" style="color: #00d9ff;">5. Cliente / Equipo</label>
+            <input type="text" class="form-control bg-dark text-light border-secondary" id="nombre_cliente" name="nombre_cliente" required placeholder="Ej: Los Galácticos F.C." style="border-radius: 10px;">
+        </div>
+
+        <div class="mb-4">
+            <label for="telefono" class="form-label fw-bold text-uppercase small" style="color: #00d9ff;">6. Teléfono de contacto</label>
+            <input type="text" class="form-control bg-dark text-light border-secondary" id="telefono" name="telefono" placeholder="8888 8888" style="border-radius: 10px;">
+        </div>
+
+        <hr class="border-secondary my-4">
+
+        <div class="p-3 border border-success rounded bg-black bg-opacity-25 mb-4 shadow-sm" style="border-style: dashed !important;">
+            <div class="form-check form-switch">
+                <input class="form-check-input fs-4" type="checkbox" id="es_recurrente" name="es_recurrente" onchange="toggleRepeticion()">
+                <label class="form-check-label fw-bold text-success fs-6 ms-2 pt-1" for="es_recurrente">
+                    🔄 CONVENIO FIJO SEMANAL
+                </label>
+            </div>
+
+            <div id="opciones_repeticion" style="display: none;" class="mt-3 ps-3 border-start border-success border-3">
+                <p class="small text-muted mb-2">
+                    Se agendará automáticamente durante:
+                </p>
+                <div class="input-group mb-3 w-75">
+                    <input type="number" class="form-control bg-dark text-light border-success" id="meses_duracion" name="meses_duracion" min="1" max="12" value="1">
+                    <span class="input-group-text bg-success text-white border-success">Meses</span>
+                </div>
+
+                <div class="form-check">
+                     <input type="checkbox" class="form-check-input" id="marcar_pagado" name="marcar_pagado">
+                     <label class="form-check-label text-success small" for="marcar_pagado">
+                        Marcar bloques como <strong>PAGADOS</strong>
+                     </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow" style="border-radius: 15px; text-transform: uppercase; letter-spacing: 1px;">
+                <i class="bi bi-calendar-check-fill me-2"></i> Crear Convenio / Reserva
+            </button>
+        </div>
+
+    </form>
+    <br><br>
+</div>
+
+<script>
+    function toggleRepeticion() {
+        var checkbox = document.getElementById('es_recurrente');
+        var opciones = document.getElementById('opciones_repeticion');
+        opciones.style.display = checkbox.checked ? 'block' : 'none';
+    }
+
+    // Validación básica de horas al cambiar los selects
+    document.getElementById('hora_inicio').addEventListener('change', function() {
+        let inicio = parseInt(this.value);
+        let finSelect = document.getElementById('hora_fin');
+        if (parseInt(finSelect.value) <= inicio) {
+            finSelect.value = inicio + 1;
+        }
+    });
+</script>
+
+{% endblock %}

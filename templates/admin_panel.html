@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Admin - Complejo Luxury</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .dia-celda { min-height: 120px; border: 1px solid #dee2e6; padding: 5px; background-color: white; }
+        .dia-numero { font-weight: bold; color: #555; margin-bottom: 5px; }
+        .bg-ganancia { border-left: 5px solid; }
+        .pago-badge { cursor: pointer; text-decoration: none; display: inline-block; width: 100%; text-align: center; }
+        .img-cancha-admin { height: 150px; object-fit: cover; transition: transform 0.3s; }
+        .img-cancha-admin:hover { transform: scale(1.05); }
+        .reserva-card { font-size: 11px; border: none; transition: all 0.2s; position: relative; z-index: 1; }
+        /* Estilos para el texto de la tarjeta si el fondo es muy claro */
+        .reserva-card .text-white { text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+
+        /* Botón de basura ultra-limpio sin estilos de enlace */
+        .btn-borrar-limpio {
+            background: none !important;
+            border: none !important;
+            color: rgba(255,255,255,0.8) !important;
+            padding: 0 !important;
+            font-size: 13px !important;
+            box-shadow: none !important;
+            cursor: pointer;
+        }
+        .btn-borrar-limpio:hover { color: #ff4d4d !important; transform: scale(1.1); }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark px-4 shadow-sm">
+        <a class="navbar-brand fw-bold text-warning" href="{{ url_for('admin_panel') }}">⭐ COMPLEJO LUXURY</a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('admin_crear_reserva_form') }}" class="btn btn-warning btn-sm fw-bold">
+                <i class="bi bi-calendar-plus-fill"></i> GESTIÓN CONVENIOS
+            </a>
+            <a href="{{ url_for('descargar_reporte') }}" class="btn btn-success btn-sm fw-bold">📊 Reporte</a>
+            <a href="{{ url_for('admin_configuracion') }}" class="btn btn-primary btn-sm">⚙ Configuración</a>
+            <a href="#gestion-canchas" class="btn btn-outline-light btn-sm">🖼️ Fotos</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Salir</a>
+        </div>
+    </nav>
+
+    {% block content %}
+    <div class="container-fluid mt-4">
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm bg-ganancia h-100" style="border-color: #198754;">
+                    <div class="card-body">
+                        <small class="text-muted text-uppercase fw-bold">Ganancia Hoy</small>
+                        <h3 class="text-success m-0">₡{{ "{:,.0f}".format(stats.hoy) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm bg-ganancia h-100" style="border-color: #0d6efd;">
+                    <div class="card-body">
+                        <small class="text-muted text-uppercase fw-bold">Esta Semana</small>
+                        <h3 class="text-primary m-0">₡{{ "{:,.0f}".format(stats.semana) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm bg-ganancia h-100" style="border-color: #ffc107;">
+                    <div class="card-body">
+                        <small class="text-muted text-uppercase fw-bold">Este Mes</small>
+                        <h3 class="text-dark m-0">₡{{ "{:,.0f}".format(stats.mes) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3 bg-white p-3 rounded shadow-sm">
+            <div>
+                <a href="{{ url_for('admin_panel', vista=vista, offset=offset-1) }}" class="btn btn-outline-dark btn-sm">⬅ Anterior</a>
+                <span class="mx-3 fw-bold h5 text-uppercase">
+                    {% if vista == 'semana' %} Vista Semanal {% else %} {{ datos.nombre_mes }} {% endif %}
+                </span>
+                <a href="{{ url_for('admin_panel', vista=vista, offset=offset+1) }}" class="btn btn-outline-dark btn-sm">Siguiente ➡</a>
+            </div>
+
+            <div class="btn-group">
+                <a href="{{ url_for('admin_panel', vista='semana') }}" class="btn btn-{{ 'dark' if vista=='semana' else 'outline-secondary' }} btn-sm">Semana</a>
+                <a href="{{ url_for('admin_panel', vista='mes') }}" class="btn btn-{{ 'dark' if vista=='mes' else 'outline-secondary' }} btn-sm">Mes</a>
+            </div>
+        </div>
+
+        {% if vista == 'semana' %}
+        <div class="table-responsive bg-white shadow-sm rounded">
+            <table class="table table-bordered text-center align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 100px;">Hora</th>
+                        {% for nombre_dia in datos.dias_nombres %}
+                            <th>{{ nombre_dia }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hora in range(8, 23) %}
+                    <tr>
+                        <td class="fw-bold bg-light small">{{ format_hora_12h(hora) }}</td>
+                        {% for fecha_actual in datos.fechas %}
+                        <td class="p-1" style="width: 13%;">
+                            {% for r in datos.reservas %}
+                                {% if r.fecha == fecha_actual and r.hora == hora %}
+                                    <div class="card reserva-card p-1 text-white mb-1 shadow-sm text-start" style="background-color: {{ r.color_admin }};">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="fw-bold text-truncate">{{ r.cancha.nombre }}</span>
+                                            <a href="https://wa.me/506{{ r.telefono }}" target="_blank" class="text-white"><i class="bi bi-whatsapp"></i></a>
+                                        </div>
+                                        <div class="text-truncate mb-1">{{ r.nombre_cliente }}</div>
+
+                                        <a href="{{ url_for('admin_toggle_pago', id=r.id) }}"
+                                           class="badge pago-badge mb-1 {{ 'bg-success border border-light' if r.estado_pago == 'Pagado' else 'bg-danger border border-light' }}">
+                                            {{ r.estado_pago.upper() }}
+                                        </a>
+
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold">₡{{ "{:,.0f}".format(r.precio_final) }}</span>
+
+                                            {% if r.serie_id %}
+                                                <button type="button" class="btn-borrar-limpio" data-bs-toggle="modal" data-bs-target="#del{{ r.id }}">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </button>
+                                            {% else %}
+                                                <a href="{{ url_for('admin_eliminar_reserva', id=r.id) }}" class="btn-borrar-limpio" onclick="return confirm('¿Eliminar reserva?')">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% for r in datos.reservas %}
+            {% if r.serie_id %}
+            <div class="modal fade" id="del{{ r.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-sm modal-dialog-centered">
+                    <div class="modal-content text-dark border-0 shadow-lg">
+                        <div class="modal-header bg-light py-2">
+                            <h6 class="modal-title fw-bold">Eliminar Convenio</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-center p-4">
+                            <p class="small text-muted mb-4">¿Qué deseas hacer con esta reserva de convenio?</p>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('admin_eliminar_reserva', id=r.id, tipo='unica') }}" class="btn btn-outline-secondary btn-sm fw-bold">Borrar solo esta hora</a>
+                                <a href="{{ url_for('admin_eliminar_reserva', id=r.id, tipo='serie') }}" class="btn btn-danger btn-sm fw-bold">Borrar TODO el convenio futuro</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        {% else %}
+        <div class="bg-white p-3 shadow-sm rounded text-dark">
+            <div class="row text-center bg-dark text-white py-2 fw-bold mx-0 rounded-top small">
+                <div class="col">LUN</div><div class="col">MAR</div><div class="col">MIE</div>
+                <div class="col">JUE</div><div class="col">VIE</div><div class="col">SAB</div>
+                <div class="col">DOM</div>
+            </div>
+
+            {% for semana in datos.calendario %}
+            <div class="row mx-0">
+                {% for dia in semana %}
+                <div class="col dia-celda">
+                    {% if dia != 0 %}
+                        <div class="dia-numero small">{{ dia }}</div>
+                        {% set f_str = '%04d-%02d-%02d' % (datos.anio, datos.mes, dia) %}
+                        {% for r in datos.reservas %}
+                            {% if r.fecha == f_str %}
+                                <div class="mb-1 p-1 text-white rounded shadow-sm" style="font-size: 9px; line-height: 1.1; background-color: {{ r.color_admin }};">
+                                    {{ format_hora_12h(r.hora) }}<br>
+                                    <strong>{{ r.cancha.nombre }}</strong>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="bg-light h-100 opacity-50"></div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div id="gestion-canchas" class="mt-5 mb-5">
+            <h4 class="mb-3">🖼️ Fotos y Precios de Canchas</h4>
+            <div class="row">
+                {% for c in canchas %}
+                <div class="col-md-3">
+                    <div class="card mb-3 shadow-sm border-0">
+                        <img src="{{ url_for('static', filename='uploads/' + c.imagen) }}" class="card-img-top img-cancha-admin rounded-top">
+                        <div class="card-body text-center p-3">
+                            <h6 class="fw-bold mb-1">{{ c.nombre }}</h6>
+                            <p class="text-success fw-bold mb-2">₡{{ "{:,.0f}".format(c.precio_base) }}</p>
+                            <a href="{{ url_for('admin_editar_cancha', id=c.id) }}" class="btn btn-dark btn-sm w-100 fw-bold">EDITAR CANCHA</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

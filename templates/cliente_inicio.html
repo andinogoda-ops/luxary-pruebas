@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Complejo Luxury</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --color-primario: #00ff88; /* Verde Neón */
+            --color-oscuro: #1a1a1a;   /* Fondo casi negro */
+            --color-tarjeta: #2c2c2c;  /* Gris oscuro */
+        }
+
+        body {
+            background-color: var(--color-oscuro);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px; /* Espacio para la barra fija superior */
+        }
+
+        /* BARRA SUPERIOR (NAVBAR) */
+        .navbar-custom {
+            background-color: rgba(0, 0, 0, 0.95); /* Casi negro solido */
+            border-bottom: 2px solid var(--color-primario);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo-nav {
+            height: 45px; /* TAMAÑO FIJO PEQUEÑO */
+            width: auto;
+            object-fit: contain;
+            border-radius: 5px; /* Opcional: suaviza un poco los bordes */
+        }
+
+        /* HERO SECTION (PORTADA) */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url("{{ url_for('static', filename='uploads/fondo_web.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            padding: 60px 0;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+
+        .waze-btn {
+            background-color: #33ccff;
+            color: black;
+            font-weight: bold;
+            border-radius: 50px;
+            padding: 8px 20px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+            transition: transform 0.2s;
+            font-size: 0.9rem;
+        }
+        .waze-btn:hover { transform: scale(1.05); color: black; box-shadow: 0 0 15px #33ccff; }
+
+        .servicios-list {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge-servicio {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid var(--color-primario);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        /* TARJETAS */
+        .card-custom {
+            background-color: var(--color-tarjeta);
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        
+        .card-img-wrapper {
+            position: relative;
+            height: 180px; /* Altura controlada de imagen */
+        }
+
+        .card-img-top {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .precio-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--color-primario);
+            color: black;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .btn-reservar {
+            background-color: var(--color-primario);
+            color: black;
+            font-weight: bold;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .btn-reservar:hover { background-color: white; }
+
+        /* WHATSAPP FLOTANTE */
+        .btn-whatsapp-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25d366;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 1000;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand navbar-dark fixed-top navbar-custom px-3">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <span class="fs-6 fw-bold align-middle d-none d-sm-inline">Complejo Luxury</span>
+                <img src="{{ url_for('static', filename='uploads/logo.jpg') }}" alt="Logo" class="logo-nav ms-2">
+            </a>
+            
+            <div class="text-white small">
+                <i class="bi bi-geo-alt-fill text-primary"></i> Heredia
+            </div>
+        </div>
+    </nav>
+
+    <a href="https://wa.me/50686732792?text=Hola,%20necesito%20ayuda." target="_blank" class="btn-whatsapp-float">
+        <i class="bi bi-whatsapp"></i> Ayuda
+    </a>
+
+    <div class="hero-section">
+        <div class="container px-3">
+            <h1 class="display-6 fw-bold text-uppercase mb-2">
+                Complejo <span style="color: var(--color-primario);">Luxury</span>
+            </h1>
+            <p class="lead text-light opacity-75 fs-6">Deportes, Comida & Eventos</p>
+
+            <div class="servicios-list">
+                <span class="badge-servicio">⚽ Futbol 5/7/9</span>
+                <span class="badge-servicio">🚿 Carwash</span>
+                <span class="badge-servicio">🍔 Comida y Bebidas</span> <span class="badge-servicio">🍺 SportBar</span>
+            </div>
+
+            <a href="https://waze.com/ul/hd1u0u6nwq" target="_blank" class="waze-btn">
+                <i class="bi bi-waze"></i> Ir con Waze
+            </a>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row g-3 justify-content-center">
+            {% for cancha in canchas %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom">
+                    <div class="card-img-wrapper">
+                        <div class="precio-badge">₡{{ cancha.precio_base }}</div>
+                        {% if cancha.imagen == 'default.jpg' %}
+                            <div class="d-flex align-items-center justify-content-center h-100 bg-secondary text-white">
+                                <i class="bi bi-image fs-1"></i>
+                            </div>
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/' + cancha.imagen) }}" class="card-img-top" alt="{{ cancha.nombre }}">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body text-center p-3">
+                        <h5 class="card-title fw-bold text-white mb-1">{{ cancha.nombre }}</h5>
+                        <p class="card-text text-muted small mb-3">{{ cancha.tipo }}</p>
+                        <a href="{{ url_for('reservar', cancha_id=cancha.id) }}" class="btn btn-reservar">
+                            Ver Disponibilidad
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4 pt-3 border-top border-secondary">
+            <p class="text-muted" style="font-size: 0.7rem;">© 2026 Complejo Luxury</p>
+        </div>
+    </div>
+
+</body>
+</html>

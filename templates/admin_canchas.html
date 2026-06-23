@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mis Canchas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+    <h1>Gestionar Mis Canchas</h1>
+    <a href="/admin" class="btn btn-secondary mb-4">Volver al Calendario</a>
+    
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Foto Actual</th>
+                <th>Nombre</th>
+                <th>Precio Base</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in canchas %}
+            <tr>
+                <td>
+                    {% if c.imagen != 'default.jpg' %}
+                        <img src="{{ url_for('static', filename='uploads/' + c.imagen) }}" width="80">
+                    {% else %}
+                        No tiene
+                    {% endif %}
+                </td>
+                <td>{{ c.nombre }}</td>
+                <td>${{ c.precio_base }}</td>
+                <td>
+                    <a href="/admin/canchas/editar/{{ c.id }}" class="btn btn-primary btn-sm">Editar Foto/Precio</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

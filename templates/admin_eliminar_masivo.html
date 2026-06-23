@@ -1,0 +1,60 @@
+{% extends 'admin_panel.html' %}
+
+{% block content %}
+<div class="container mt-5 text-light" style="position: relative; z-index: 10;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger">🗑️ Cancelar Convenio / Eliminación Masiva</h2>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al Panel
+        </a>
+    </div>
+
+    <div class="alert alert-warning border-danger d-flex align-items-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-3 me-3 text-danger"></i>
+        <div>
+            <strong>¡CUIDADO!</strong> Esta herramienta borrará múltiples reservas a la vez. <br>
+            El sistema borrará solo las reservas <strong>FUTURAS</strong> (a partir de la fecha que elijas). 
+            El historial de reservas pasadas se mantendrá intacto.
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_eliminar_masivo_backend') }}" class="card p-4 bg-dark border-danger shadow-lg">
+        
+        <div class="mb-4">
+            <label for="nombre_cliente" class="form-label fw-bold text-danger fs-5">1. Nombre EXACTO del Cliente</label>
+            <input type="text" class="form-control bg-dark text-light border-danger" id="nombre_cliente" name="nombre_cliente" required placeholder="Ej: Empresa Los Rayos S.A.">
+            <div class="form-text text-light">Debe coincidir exactamente con el nombre registrado en las reservas.</div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label for="fecha_inicio" class="form-label fw-bold text-white fs-5">2. Cancelar a partir de:</label>
+                <input type="date" class="form-control bg-secondary text-white border-light p-2 fw-bold" id="fecha_inicio" name="fecha_inicio" required style="cursor: pointer;">
+                <small class="text-secondary d-block mt-1">Se borrará todo desde este día en adelante (incluido este día).</small>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <label for="cancha_id" class="form-label fw-bold text-white fs-5">3. ¿En qué cancha? (Opcional)</label>
+                <select class="form-select bg-dark text-light border-secondary" id="cancha_id" name="cancha_id">
+                    <option value="todas" selected>Todas las canchas (Borrar todo el convenio)</option>
+                    {% for cancha in canchas %}
+                        <option value="{{ cancha.id }}">{{ cancha.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <small class="text-secondary d-block mt-1">Usa esto si solo quieres cancelar la cancha de F5 pero mantener la de F7, por ejemplo.</small>
+            </div>
+        </div>
+
+        <hr class="border-secondary my-4">
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-danger btn-lg fw-bold py-3" onclick="return confirm('⚠️ ¿Estás COMPLETAMENTE SEGURO?\n\nEsta acción borrará todas las reservas futuras de este cliente.\nNO se puede deshacer.');">
+                <i class="bi bi-trash-fill me-2"></i> CONFIRMAR CANCELACIÓN DEL CONVENIO
+            </button>
+        </div>
+
+    </form>
+    <br><br>
+</div>
+{% endblock %}
